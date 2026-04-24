@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Style Recognition Card</title>
+<style>
+  :root {
+    --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-stack);
+    background-color: #f5f5f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #1d1d1f;
+  }
+  .app-container {
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    padding: 40px;
+  }
+  
+  /* Controls */
+  .controls {
+    width: 340px;
+    background: white;
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+  }
+  .controls h2 {
+    margin-top: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .control-group {
+    margin-bottom: 24px;
+  }
+  .control-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #86868b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: var(--font-stack);
+    box-sizing: border-box;
+    transition: all 0.2s;
+    background: #fafafa;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #538BBF; /* 对应柔和的主题蓝 */
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(83,139,191,0.15);
+  }
+  textarea {
+    resize: vertical;
+    height: 110px;
+    line-height: 1.4;
+  }
+  
+  /* Color Selector */
+  .color-selector {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .color-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3);
+  }
+  .color-btn:hover {
+    transform: scale(1.1);
+  }
+  .color-btn.active {
+    border-color: #1d1d1f;
+    transform: scale(1.1);
+  }
+
+  /* Tag Selector (For TEAMWORK & INNOVATION) */
+  .tag-selector {
+    display: flex;
+    gap: 10px;
+  }
+  .tag-btn {
+    padding: 8px 16px;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tag-btn:hover {
+    background: #e5e5ea;
+  }
+  .tag-btn.active {
+    background: #538BBF;
+    color: white;
+    border-color: #538BBF;
+  }
+  
+  /* Card Design */
+  .card-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .card {
+    width: 440px;
+    height: 540px;
+    border-radius: 36px;
+    background: #538BBF; /* 更新为柔和的蓝色默认值 */
+    box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+    position: relative;
+  }
+  
+  /* 照片渐变层 */
+  .card-photo {
+    width: 100%;
+    height: 75%;
+    background-color: transparent;
+    position: absolute; 
+    top: 0;
+    left: 0;
+    z-index: 1;
+  }
+  .card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
+  }
+  
+  /* 文本内容层 */
+  .card-content {
+    height: 100%;
+    padding: 28px 32px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: white;
+    z-index: 2;
+    position: relative;
+  }
+  .card-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.01em;
+  }
+  .card-message {
+    font-size: 15px;
+    line-height: 1.45;
+    margin: 0 0 12px 0;
+    opacity: 0.95;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 8;
+    -webkit-box-orient: vertical;
+  }
+  .card-from {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.8;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .aoe-badge {
+    padding: 6px 14px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  
+  /* 自定义 Logo */
+  .custom-logo {
+    height: 24px;
+    max-width: 140px;
+    object-fit: contain;
+    opacity: 0.95;
+  }
+
+  /* File upload hide */
+  #photo-upload {
+    display: none;
+  }
+  .upload-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #f5f5f7;
+    color: #538BBF; /* 对应柔和的主题蓝 */
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    border: 1px solid #d2d2d7;
+    margin-bottom: 8px;
+  }
+  .upload-btn:hover {
+    background: #e5e5ea;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Controls Area -->
+  <div class="controls">
+    <h2>Recognition Card</h2>
+    
+    <div class="control-group">
+      <label>Card Photo</label>
+      <div class="btn-row">
+        <label class="upload-btn" for="photo-upload">Choose Photo...</label>
+        <input type="file" id="photo-upload" accept="image/*">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label>Recipient Name</label>
+      <input type="text" id="name-input" value="Jane Appleseed" maxlength="30">
+    </div>
+
+    <div class="control-group">
+      <label>From (Recognized By)</label>
+      <input type="text" id="from-input" value="John Doe" maxlength="30" placeholder="Your name here...">
+    </div>
+
+    <div class="control-group">
+      <label>Recognition Message</label>
+      <textarea id="message-input" maxlength="300">Thank you for pushing the boundaries of what's possible and always striving for the best. Your dedication and continuous effort are truly inspiring to the entire team. We appreciate everything you do and the positive impact you have!</textarea>
+    </div>
+
+    <div class="control-group">
+      <label>Area of Experience (AOE)</label>
+      <div class="color-selector" id="color-selector">
+        <!-- 降低了饱和度并调整了明度的六个颜色 -->
+        <button class="color-btn active" style="background-color: #538BBF;" data-color="#538BBF" data-aoe="Genius Bar" title="Genius Bar"></button>
+        <button class="color-btn" style="background-color: #9C73BA;" data-color="#9C73BA" data-aoe="Business" title="Business"></button>
+        <button class="color-btn" style="background-color: #D4954A;" data-color="#D4954A" data-aoe="Forum" title="Forum"></button>
+        <button class="color-btn" style="background-color: #6AA873;" data-color="#6AA873" data-aoe="Operations" title="Operations"></button>
+        <button class="color-btn" style="background-color: #D16B7C;" data-color="#D16B7C" data-aoe="Shopping" title="Shopping"></button>
+        <button class="color-btn" style="background-color: #6BABC2;" data-color="#6BABC2" data-aoe="Others" title="Others"></button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label>Values</label>
+      <div class="tag-selector">
+        <button class="tag-btn" data-tag="TEAMWORK">Teamwork</button>
+        <button class="tag-btn" data-tag="INNOVATION">Innovation</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Card Preview -->
+  <div class="card-wrapper" id="capture-area">
+    <div class="card" id="recognition-card">
+      <div class="card-photo">
+        <img id="card-img" src="https://rtlimages.apple.com/cmc/dieter/store/16_9/R581.png?resize=2880:1612&output-format=jpg&output-quality=85&interpolation=progressive-bicubic" alt="Profile Photo">
+      </div>
+      <div class="card-content">
+        <h3 class="card-title" id="card-name">Jane Appleseed</h3>
+        <p class="card-message" id="card-msg">Thank you for pushing the boundaries of what's possible and always striving for the best. Your dedication and continuous effort are truly inspiring to the entire team. We appreciate everything you do and the positive impact you have!</p>
+        <p class="card-from" id="card-from">FROM JOHN DOE</p>
+        <div class="card-footer">
+          <span class="aoe-badge" id="card-aoe">Genius Bar</span>
+          <!-- 卡片右下角区域，包含新增标签和Logo -->
+          <div class="footer-right">
+            <span class="aoe-badge" id="card-tag" style="display: none;"></span>
+            <img class="custom-logo" id="card-logo" src="logo.png" alt="Custom Logo" onerror="this.style.display='none'">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // DOM Elements
+  const nameInput = document.getElementById('name-input');
+  const fromInput = document.getElementById('from-input');
+  const msgInput = document.getElementById('message-input');
+  const photoUpload = document.getElementById('photo-upload');
+  
+  const colorBtns = document.querySelectorAll('.color-btn');
+  const tagBtns = document.querySelectorAll('.tag-btn');
+  
+  const cardName = document.getElementById('card-name');
+  const cardFrom = document.getElementById('card-from');
+  const cardMsg = document.getElementById('card-msg');
+  const cardImg = document.getElementById('card-img');
+  const cardAoe = document.getElementById('card-aoe');
+  const cardTag = document.getElementById('card-tag');
+  const recognitionCard = document.getElementById('recognition-card');
+
+  // Event Listeners
+  nameInput.addEventListener('input', (e) => {
+    cardName.textContent = e.target.value || ' ';
+  });
+
+  fromInput.addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if(val) {
+      cardFrom.textContent = 'FROM ' + val;
+      cardFrom.style.display = 'block';
+    } else {
+      cardFrom.style.display = 'none';
+    }
+  });
+
+  msgInput.addEventListener('input', (e) => {
+    cardMsg.textContent = e.target.value || ' ';
+  });
+
+  photoUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        cardImg.src = event.target.result;
+      }
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // AOE Color Selection
+  colorBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Remove active from all
+      colorBtns.forEach(b => b.classList.remove('active'));
+      // Add active to clicked
+      btn.classList.add('active');
+      
+      // Update Card
+      const color = btn.getAttribute('data-color');
+      const aoe = btn.getAttribute('data-aoe');
+      
+      recognitionCard.style.backgroundColor = color;
+      cardAoe.textContent = aoe;
+    });
+  });
+
+  // Tag Selection (TEAMWORK / INNOVATION)
+  tagBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isActive = btn.classList.contains('active');
+      
+      // Reset all tag buttons
+      tagBtns.forEach(b => b.classList.remove('active'));
+      
+      if (!isActive) {
+        // Activate clicked button
+        btn.classList.add('active');
+        cardTag.textContent = btn.getAttribute('data-tag');
+        cardTag.style.display = 'inline-block';
+      } else {
+        // Toggle off if clicking the already active button
+        cardTag.style.display = 'none';
+      }
+    });
+  });
+
+  // Initialize from input display
+  if(fromInput.value.trim()) {
+    cardFrom.textContent = 'FROM ' + fromInput.value.trim();
+  } else {
+    cardFrom.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
